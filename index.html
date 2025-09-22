@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solar Cost Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #f4f4f9;
+    }
+    h1 {
+      text-align: center;
+      color: #007aff;
+    }
+    .container {
+      max-width: 450px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    label {
+      font-weight: bold;
+      margin-top: 15px;
+      display: block;
+    }
+    select, input, button {
+      width: 100%;
+      padding: 14px;
+      font-size: 18px;
+      margin: 8px 0;
+      border-radius: 12px;
+      border: 1px solid #ccc;
+      background: #fff;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    button {
+      background: #007aff;
+      color: white;
+      font-weight: bold;
+      border: none;
+    }
+    #result {
+      margin-top: 20px;
+      font-size: 18px;
+      background: #f1f1f1;
+      padding: 15px;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Solar Cost Calculator</h1>
+  <div class="container">
+    <label for="phase">Phase:</label>
+    <select id="phase" onchange="populateWp()">
+      <option value="Single Phase">Single Phase</option>
+      <option value="Three Phase">Three Phase</option>
+    </select>
+
+    <label for="wp">Watt Peak (kWp):</label>
+    <select id="wp">
+      <option disabled selected>Select Wp</option>
+    </select>
+
+    <label for="battery">Number of Batteries (5 kWh each):</label>
+    <input type="number" id="battery" value="0" min="0" inputmode="numeric" />
+
+    <button onclick="calculate()">Calculate</button>
+
+    <div id="result">Result will appear here</div>
+  </div>
+
+  <script>
+    const priceData = {
+      "Single Phase": {
+        "5.31": 19700,
+        "6.49": 22100,
+        "7.67": 23700,
+        "8.85": 25600,
+      },
+      "Three Phase": {
+        "5.31": 25200,
+        "6.49": 26600,
+        "7.67": 28100,
+        "8.85": 30100,
+        "9.44": 31200.00,
+        "10.62": 32600,
+        "11.80": 34300,
+        "12.98": 36700,
+        "13.57": 37800,
+        "14.16": 39200,
+        "15.34": 40700,
+        "16.53": 41500,
+        "17.11": 42100,
+        "18.29": 42700,
+      }
+    };
+
+    const wpSelect = document.getElementById("wp");
+    const phaseSelect = document.getElementById("phase");
+
+    function populateWp() {
+      wpSelect.innerHTML = "<option disabled selected>Select Wp</option>";
+      const phase = phaseSelect.value;
+      Object.keys(priceData[phase]).forEach(wp => {
+        const opt = document.createElement("option");
+        opt.value = wp;
+        opt.textContent = wp + " kWp";
+        wpSelect.appendChild(opt);
+      });
+    }
+
+    function formatRM(value) {
+      return "RM " + value.toLocaleString("en-MY", { minimumFractionDigits: 2 });
+    }
+
+    function calculate() {
+      const phase = phaseSelect.value;
+      const wp = document.getElementById("wp").value;
+      const batteryCount = Math.max(0, parseInt(document.getElementById("battery").value) || 0);
+
+      if (!wp || wp === "Select Wp") {
+        document.getElementById("result").innerHTML = "⚠️ Please select a Watt Peak option.";
+        return;
+      }
+
+      const baseCost = priceData[phase][wp];
+      const batteryCost = batteryCount * 6300;
+      const totalCost = baseCost + batteryCost;
+
+      document.getElementById("result").innerHTML = `
+        <strong>Watt Peak:</strong> ${wp} kWp<br>
+        <strong>Base Cost:</strong> ${formatRM(baseCost)} <br>
+        <strong>Batteries:</strong> ${batteryCount} × RM 6,300 = ${formatRM(batteryCost)} <br>
+        <strong>Total Cost:</strong> ${formatRM(totalCost)}
+      `;
+    }
+
+    document.addEventListener("DOMContentLoaded", populateWp);
+  </script>
+</body>
+</html>
